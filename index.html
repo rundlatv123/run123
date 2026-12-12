@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12221d">
+<link rel="manifest" href="manifest.webmanifest">
+<title>RUNFORM — Running Mobility</title>
+<style>
+:root{--bg:#0d1713;--panel:#172720;--panel2:#20372d;--line:#2d493b;--text:#f2f7f3;--muted:#a9beb1;--mint:#b6e2c5;--mint2:#83c69b;--warn:#f0d39a;--red:#f0a7a7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;border:0} .app{max-width:560px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 18px}.brand{font-weight:850;letter-spacing:.16em;font-size:14px}.sub{color:var(--muted);font-size:12px;letter-spacing:.09em}
+h1{font-size:29px;line-height:1.12;margin:7px 0 5px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 5px}
+p{margin:5px 0;color:var(--muted)}.screen{display:none}.screen.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:16px;margin:13px 0}
+.hero{background:linear-gradient(145deg,#244634,#15251d);border:1px solid #42634d}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.small{font-size:12px}.tag{display:inline-block;background:#294a37;color:var(--mint);padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.05em}
+.primary{background:var(--mint);color:#102017;font-weight:800;border-radius:13px;padding:13px 16px;width:100%;margin-top:12px}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.danger{background:#402b2b;color:#ffdada;border:1px solid #704747}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border-radius:14px;padding:13px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101d17ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
+nav button{background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 8px}nav button.active{color:var(--mint)}nav .ico{font-size:19px}
+.exercise{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.num{width:30px;height:30px;flex:none;border-radius:10px;background:var(--panel2);display:grid;place-items:center;color:var(--mint);font-weight:800}
+.timer{text-align:center;padding:22px 12px}.clock{font-size:64px;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:12px 0}.progress{height:7px;background:#30473a;border-radius:9px;overflow:hidden}.bar{height:100%;background:var(--mint);width:0%;transition:width .2s}
+.pill{padding:7px 11px;border:1px solid var(--line);border-radius:30px;background:transparent;color:var(--muted)}.pill.selected{background:#294a37;color:var(--mint);border-color:#52765d}
+.checkline{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.checkline input{accent-color:var(--mint);width:18px;height:18px;margin-top:3px}
+.notice{border:1px solid #6c5835;background:#302a1d;color:#f6e5c4;border-radius:14px;padding:12px;font-size:13px}
+footer{color:#7f9989;font-size:11px;text-align:center;padding:16px}
+button:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">RUNFORM</div><div class="sub">RUNNING MOBILITY · PERSONAL TRACKER</div></div><div class="tag">YOUR PLAN</div></header>
+
+<section id="home" class="screen active">
+  <div class="sub">TODAY'S FOCUS</div><h1>Move well.<br>Run strong.</h1>
+  <p>A simple, repeatable mobility system that supports your running.</p>
+  <div class="card hero">
+    <div class="row"><span class="tag" id="todayTag">TODAY'S SESSION</span><span class="small" id="todayKind">20 MIN · LIGHT</span></div>
+    <h2 style="font-size:23px;margin-top:13px" id="todayTitle">Runner's mobility</h2>
+    <p id="todayDesc">Controlled movement and stability.</p>
+    <button class="primary" onclick="startToday()">START TODAY'S SESSION →</button>
+  </div>
+  <div class="grid">
+    <div class="stat"><b id="weekCount">0/5</b><span>SESSIONS THIS WEEK</span></div>
+    <div class="stat"><b id="streak">0</b><span>COMPLETED SESSIONS</span></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>Weekly plan</h2><button class="secondary" onclick="show('plan')">View plan</button></div>
+    <div id="homePlan"></div>
+  </div>
+  <div class="notice"><b>Listen to your body.</b> If an exercise brings on Achilles or knee pain, skip it. Don't train through pain. Recurring pain should be assessed by a sports physiotherapist or healthcare professional.</div>
+</section>
+
+<section id="train" class="screen">
+  <div class="sub">GUIDED SESSION</div><h1 id="trainHeading">Your workout</h1>
+  <p id="trainSub">Follow one exercise at a time.</p>
+  <div class="card timer">
+    <div class="tag" id="timerLabel">READY</div>
+    <div class="clock" id="clock">02:00</div>
+    <h2 id="currentExercise">Ankle mobility</h2>
+    <p id="currentCue">Move gently through a comfortable range.</p>
+    <div class="progress" style="margin:18px 0 8px"><div class="bar" id="timerBar"></div></div>
+    <div class="row small"><span id="stepLabel">Exercise 1 of 9</span><span id="totalLabel">20:00 total</span></div>
+    <div class="grid" style="margin-top:17px">
+      <button class="secondary" id="pauseBtn" onclick="togglePause()">PAUSE</button>
+      <button class="secondary" onclick="nextExercise()">NEXT →</button>
+    </div>
+    <button class="secondary" style="width:100%;margin-top:9px" onclick="resetSession()">Restart session</button>
+  </div>
+  <div class="card">
+    <h2>Session checklist</h2><div id="sessionList"></div>
+  </div>
+  <button class="primary" onclick="finishSession()">FINISH & SAVE SESSION</button>
+</section>
+
+<section id="plan" class="screen">
+  <div class="sub">YOUR WEEK</div><h1>Training plan</h1>
+  <p>Five planned sessions with lighter days between strength-focused sessions.</p>
+  <div class="card" id="planList"></div>
+  <div class="notice">This is a general template, not a medical or rehabilitation plan. Keep strength work comfortably controlled and avoid repeating demanding tendon-loading work on consecutive days.</div>
+</section>
+
+<section id="progress" class="screen">
+  <div class="sub">YOUR CONSISTENCY</div><h1>Progress</h1>
+  <div class="grid">
+    <div class="stat"><b id="allSessions">0</b><span>TOTAL SESSIONS</span></div>
+    <div class="stat"><b id="minutesDone">0</b><span>MINUTES COMPLETED</span></div>
+  </div>
+  <div class="card"><h2>This week</h2><div id="weekProgress"></div></div>
+  <div class="card"><h2>Session history</h2><div id="history"><p>No sessions saved yet. Complete a workout to start tracking.</p></div></div>
+  <button class="secondary danger" onclick="clearHistory()">Clear workout history</button>
+</section>
+
+<section id="library" class="screen">
+  <div class="sub">MOVE WITH CONTROL</div><h1>Exercise library</h1>
+  <p>Simple cues to help you understand each movement.</p>
+  <div id="libraryList"></div>
+</section>
+<footer>RUNFORM · Keep it comfortable, consistent and gradual.</footer>
+</div>
+
+<nav>
+<button class="active" data-screen="home" onclick="show('home')"><span class="ico">⌂</span>Home</button>
+<button data-screen="train" onclick="show('train')"><span class="ico">◷</span>Train</button>
+<button data-screen="plan" onclick="show('plan')"><span class="ico">▦</span>Plan</button>
+<button data-screen="progress" onclick="show('progress')"><span class="ico">↗</span>Progress</button>
+<button data-screen="library" onclick="show('library')"><span class="ico">☷</span>Library</button>
+</nav>
+<script>
+const strength = [
+ ["Calf raises",180,"Stand with support nearby. Rise smoothly onto both feet, then lower slowly. Keep the range comfortable.","Strength · calves"],
+ ["Bent-knee calf raises",120,"Keep knees softly bent and lift your heels in a controlled way. Use support if needed.","Strength · soleus"],
+ ["Glute bridges",120,"Lie on your back with knees bent. Gently lift hips, pause, then lower with control.","Strength · hips"],
+ ["Reverse lunges",180,"Step back a comfortable distance and bend only as far as feels easy. Hold support if useful; skip if knee discomfort appears.","Strength · coordination"],
+ ["Side-lying leg raises",120,"Lie on your side and lift the top leg slowly without rolling your hips.","Stability · hips"],
+ ["Single-leg balance",120,"Stand near a stable support. Balance with a soft knee; switch sides halfway.","Stability · control"],
+ ["Hip flexor stretch",120,"Use a gentle split stance and lightly tuck your pelvis. No forcing or bouncing.","Mobility · hips"],
+ ["Hamstring stretch",120,"Use a comfortable position and ease into a mild stretch. Do not pull hard.","Mobility · legs"],
+ ["Ankle mobility",120,"Gently move your knee forward over your toes while keeping your heel down, only within a comfortable range.","Mobility · ankles"]
+];
+const light = [
+ ["Easy ankle mobility",150,"Move the ankle slowly in a comfortable range. No forcing into end range.","Mobility · ankles"],
+ ["Gentle hip mobility",150,"Use small, smooth hip circles or comfortable knee openings. Stay relaxed.","Mobility · hips"],
+ ["Glute bridges (easy)",120,"Use an easy range and slow control. Skip if it causes discomfort.","Light stability"],
+ ["Side-lying leg raises (easy)",120,"Use a small range, keeping your trunk still. Stop if uncomfortable.","Light stability"],
+ ["Single-leg balance",120,"Stand near support and balance comfortably. You can keep fingertips on the wall.","Stability · control"],
+ ["Hip flexor stretch",150,"Gentle stretch only. No pushing into discomfort.","Mobility · hips"],
+ ["Hamstring stretch",150,"Ease into a mild stretch and breathe normally.","Mobility · legs"],
+ ["Calf/ankle gentle movement",150,"Slow ankle pumps and easy calf movement. Avoid aggressive stretching.","Mobility · lower leg"],
+ ["Relaxed breathing",90,"Stand or lie comfortably and breathe slowly. Let the session finish calmly.","Cool down"]
+];
+const days = [
+ ["Monday","Strength + mobility","strength"],
+ ["Tuesday","Light mobility","light"],
+ ["Wednesday","Rest / easy walk","rest"],
+ ["Thursday","Strength + mobility","strength"],
+ ["Friday","Light mobility","light"],
+ ["Saturday","Light mobility or rest","light"],
+ ["Sunday","Rest","rest"]
+];
+let mode="light",items=light,idx=0,remaining=120,running=false,interval=null,completed=[],sessionStarted=false;
+let history=JSON.parse(localStorage.getItem("runformHistory")||"[]");
+const $=id=>document.getElementById(id);
+function todayIndex(){return (new Date().getDay()+6)%7}
+function thisWeekCount(){const now=new Date(),m=new Date(now);m.setDate(now.getDate()-((now.getDay()+6)%7));m.setHours(0,0,0,0);return history.filter(x=>new Date(x.date)>=m).length}
+function planMode(i){return days[i][2]==="strength"?"strength":"light"}
+function startToday(){const d=todayIndex();if(days[d][2]==="rest"){mode="light";items=light;begin();$("trainSub").textContent="Optional gentle mobility session. Rest is also a good choice."}else{mode=planMode(d);items=mode==="strength"?strength:light;begin()}}
+function begin(){idx=0;completed=[];sessionStarted=true;remaining=items[0][1];running=false;clearInterval(interval);renderTrain();show("train")}
+function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===name));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.screen===name));if(name==="home")renderHome();if(name==="plan")renderPlan();if(name==="progress")renderProgress();if(name==="library")renderLibrary()}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function renderTrain(){const x=items[idx];$("trainHeading").textContent=mode==="strength"?"Strength + mobility":"Light mobility";$("timerLabel").textContent=running?"IN PROGRESS":"SESSION";$("clock").textContent=fmt(remaining);$("currentExercise").textContent=x[0];$("currentCue").textContent=x[2];$("stepLabel").textContent=`Exercise ${idx+1} of ${items.length}`;$("totalLabel").textContent=`${Math.round(items.reduce((a,b)=>a+b[1],0)/60)} min total`;$("timerBar").style.width=((x[1]-remaining)/x[1]*100)+"%";$("pauseBtn").textContent=running?"PAUSE":"START TIMER";$("sessionList").innerHTML=items.map((e,i)=>`<div class="exercise"><div class="num">${i+1}</div><div style="flex:1"><b>${e[0]}</b><div class="small muted">${Math.round(e[1]/60)} min · ${e[3]}</div></div><span>${completed.includes(i)?"✓":i===idx?"●":"○"}</span></div>`).join("")}
+function togglePause(){if(!sessionStarted)return;if(running){clearInterval(interval);running=false;renderTrain();return}running=true;interval=setInterval(()=>{remaining--;if(remaining<=0){completed.push(idx);clearInterval(interval);running=false;if(idx<items.length-1){idx++;remaining=items[idx][1]}else{remaining=0}renderTrain()}else renderTrain()},1000);renderTrain()}
+function nextExercise(){clearInterval(interval);running=false;if(!completed.includes(idx))completed.push(idx);if(idx<items.length-1){idx++;remaining=items[idx][1]}else{remaining=0}renderTrain()}
+function resetSession(){clearInterval(interval);running=false;idx=0;completed=[];remaining=items[0][1];renderTrain()}
+function finishSession(){clearInterval(interval);running=false;if(!sessionStarted)return;const total=Math.round(items.reduce((a,b)=>a+b[1],0)/60);history.unshift({date:new Date().toISOString(),mode,minutes:total,done:completed.length,of:items.length});localStorage.setItem("runformHistory",JSON.stringify(history));sessionStarted=false;show("progress")}
+function renderHome(){const d=todayIndex(),day=days[d];$("todayTitle").textContent=day[2]==="rest"?"Recovery day":day[2]==="strength"?"Strength + mobility":"Light mobility";$("todayKind").textContent=day[2]==="rest"?"REST DAY":day[2]==="strength"?"20 MIN · STRENGTH":"20 MIN · LIGHT";$("todayDesc").textContent=day[2]==="rest"?"Rest is part of training. Optional gentle movement if you feel like it.":day[2]==="strength"?"Your main routine, with controlled strength and mobility.":"A lighter session without repeating the full strength load."; $("todayTag").textContent=day[2]==="rest"?"OPTIONAL SESSION":"TODAY'S SESSION";$("weekCount").textContent=thisWeekCount()+"/5";$("streak").textContent=history.length;$("homePlan").innerHTML=days.map((x,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${x[0]}</span><span class="small muted">${x[1]}</span></div>`).join("")}
+function renderPlan(){$("planList").innerHTML=days.map((x,i)=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)"><div><b>${x[0]}</b><div class="small muted">${x[1]}</div></div><span class="tag">${x[2]==="rest"?"REST":x[2]==="strength"?"MAIN":"LIGHT"}</span></div>`).join("")}
+function renderProgress(){$("allSessions").textContent=history.length;$("minutesDone").textContent=history.reduce((a,b)=>a+b.minutes,0);$("weekProgress").innerHTML=days.map((d,i)=>{const date=new Date();const mon=new Date(date);mon.setDate(date.getDate()-((date.getDay()+6)%7)+i);const done=history.some(h=>new Date(h.date).toDateString()===mon.toDateString());return `<div class="row" style="padding:7px 0"><span>${d[0]}</span><span>${done?"✓":"—"}</span></div>`}).join("");$("history").innerHTML=history.length?history.slice(0,12).map(h=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><div><b>${new Date(h.date).toLocaleDateString()}</b><div class="small muted">${h.mode==="strength"?"Strength + mobility":"Light mobility"}</div></div><span class="small">${h.minutes} min · ${h.done}/${h.of}</span></div>`).join(""):"<p>No sessions saved yet. Complete a workout to start tracking.</p>"}
+function renderLibrary(){const all=[...strength,...light.filter(x=>!strength.some(s=>s[0]===x[0]))];$("libraryList").innerHTML=all.map((x,i)=>`<div class="card"><div class="row"><h3>${x[0]}</h3><span class="tag">${x[3]}</span></div><p>${x[2]}</p><div class="small muted" style="margin-top:8px">Suggested time: ${Math.round(x[1]/60)} min</div></div>`).join("")}
+function clearHistory(){if(confirm("Clear all saved workout history on this device?")){history=[];localStorage.removeItem("runformHistory");renderProgress();renderHome()}}
+renderHome();renderPlan();renderProgress();renderLibrary();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>

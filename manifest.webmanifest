@@ -1,0 +1,16 @@
+{
+  "name": "RUNFORM \u2014 Running Mobility",
+  "short_name": "RUNFORM",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1713",
+  "theme_color": "#12221d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
